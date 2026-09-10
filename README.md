@@ -1,5 +1,9 @@
-# Vue 3 + TypeScript + Vite
+# Zone VM
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+https://zonevm.btr.pm
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+S.T.A.L.K.E.R. series games on the web with OpenXRay and WebAssembly!
+
+Currently supports S.T.A.L.K.E.R. - Call of Pripyat, Call of Chernobyl, haven't tested them very thoroughly yet so expect crashes and bugs.
+
+This is very WIP, here is my fork of OpenXRay that builds to WASM https://github.com/x8BitRain/xray-16-wasm/tree/wasm/web

@@ -27,7 +27,7 @@ watch(
 .console {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   margin: 0;
   padding: 12px;
   overflow: auto;

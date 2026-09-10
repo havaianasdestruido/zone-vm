@@ -45,6 +45,11 @@ function confirmRemove(root: string) {
 
     <p class="status">{{ games.status }}</p>
     <p class="status">{{ resolution.width }}&times;{{ resolution.height }}</p>
+
+    <p class="links">
+      <a href="https://github.com/x8BitRain/zone-vm" target="_blank" rel="noreferrer">Github</a>
+      <a href="https://github.com/OpenXRay/xray-16" target="_blank" rel="noreferrer">OpenXRay</a>
+    </p>
   </div>
 </template>
 
@@ -53,7 +58,7 @@ function confirmRemove(root: string) {
   position: fixed;
   top: 12px;
   left: 12px;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -126,5 +131,22 @@ progress {
   margin: 0;
   color: #888;
   overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.links a {
+  color: #888;
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: #cfc;
+  text-decoration: underline;
 }
 </style>

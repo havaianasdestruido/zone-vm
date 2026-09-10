@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "bun run build && rm -f dist/xray/xr_3da.wasm && wrangler deploy",
+    "upload-engine": "wrangler r2 object put zone-vm-engine/xr_3da.wasm --file public/xray/xr_3da.wasm --content-type application/wasm --remote"
   },
   "dependencies": {
     "pinia": "^4.0.3",
@@ -16,8 +18,10 @@
     "@types/node": "^24.13.3",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
+    "gh-pages": "^6.3.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
-    "vue-tsc": "^3.3.11"
+    "vue-tsc": "^3.3.11",
+    "wrangler": "^4.131.0"
   }
 }

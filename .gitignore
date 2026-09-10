@@ -26,3 +26,5 @@ public/xray
 *.njsproj
 *.sln
 *.sw?
+
+.wrangler
