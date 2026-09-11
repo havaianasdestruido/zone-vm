@@ -1,21 +1,25 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "zone-vm",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-09-10",
-  "assets": {
-    "directory": "./dist"
-  },
-  "r2_buckets": [
-    {
-      "binding": "ENGINE_WASM",
-      "bucket_name": "zone-vm-engine"
-    }
-  ],
-  "routes": [
-    {
-      "pattern": "zonevm.btr.pm",
-      "custom_domain": true
-    }
-  ]
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "zone-vm",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-09-10",
+	"assets": {
+		"directory": "./dist"
+	},
+	"r2_buckets": [
+		{
+			"binding": "ENGINE_WASM",
+			"bucket_name": "zone-vm-engine"
+		},
+		{
+			"bucket_name": "zone-vm-engine",
+			"binding": "zone_vm_engine"
+		}
+	],
+	"routes": [
+		{
+			"pattern": "zonevm.btr.pm",
+			"custom_domain": true
+		}
+	]
 }

@@ -6,6 +6,9 @@ const SKIP_DIRS = new Set(['bin', 'directx', 'helpers', '_appdata_', 'appdata'])
 const SKIP_EXT = /\.(exe|dll|pdb|txt|url|ini)$/i
 const APP_DATA_SUBDIRS = ['logs', 'savedgames', 'screenshots']
 const DEFAULT_APP_DATA = ['_appdata_']
+const VID_MODE = /^vid_mode .*$/m
+const SYNC_LANES = 8
+const SYNC_REPORT_EVERY = 25
 
 interface ManifestEntry {
   path: string
@@ -143,26 +146,47 @@ async function removeRetired(game: FileSystemDirectoryHandle, retired: ManifestE
   }
 }
 
+async function inParallel<T>(items: T[], run: (item: T) => Promise<void>) {
+  let next = 0
+  const lanes = Array.from({ length: Math.min(SYNC_LANES, items.length) }, async () => {
+    while (next < items.length) await run(items[next++])
+  })
+  await Promise.all(lanes)
+}
+
+async function syncFile(game: FileSystemDirectoryHandle, entry: ManifestEntry) {
+  const parts = entry.path.split('/')
+  const name = parts.pop() as string
+  const dir = await ensureDir(game, parts)
+  const size = await existingSize(dir, name)
+  if (size === entry.size) return
+  if (entry.path === 'fsgame.ltx' && size >= 0) return
+  await writeBlob(dir, name, await (await fetch(engineFileUrl(entry.path))).blob())
+}
+
 async function syncEngineData(game: FileSystemDirectoryHandle) {
   const manifest = (await (await fetch(engineManifestUrl)).json()) as {
     files: ManifestEntry[]
     retired: ManifestEntry[]
   }
   await removeRetired(game, manifest.retired)
-  for (const entry of manifest.files) {
-    const parts = entry.path.split('/')
-    const name = parts.pop() as string
-    const dir = await ensureDir(game, parts)
-    if (entry.path === 'fsgame.ltx' && (await existingSize(dir, name)) >= 0) continue
-    if ((await existingSize(dir, name)) === entry.size) continue
-    await writeBlob(dir, name, await (await fetch(engineFileUrl(entry.path))).blob())
-  }
+
+  const total = manifest.files.length
+  let done = 0
+  await inParallel(manifest.files, async (entry) => {
+    await syncFile(game, entry)
+    done += 1
+    if (done % SYNC_REPORT_EVERY === 0 || done === total)
+      postMessage({ type: 'progress', progress: { file: 'engine data', done, total } })
+  })
 }
 
 async function writeDisplayConfig(game: FileSystemDirectoryHandle, width: number, height: number) {
   const dir = await ensureAppDataDirs(game)
-  if ((await existingSize(dir, 'user.ltx')) >= 0) return
-  await writeBlob(dir, 'user.ltx', new Blob([`vid_mode ${width}x${height}\r\n`]))
+  const current = (await readText(dir, 'user.ltx')) ?? ''
+  const line = `vid_mode ${width}x${height}`
+  const updated = VID_MODE.test(current) ? current.replace(VID_MODE, line) : `${line}\r\n${current}`
+  if (updated !== current) await writeBlob(dir, 'user.ltx', new Blob([updated]))
 }
 
 async function prepareLaunch(root: string, width: number, height: number) {

@@ -3,10 +3,15 @@ export interface Resolution {
   height: number
 }
 
-export function screenResolution(): Resolution {
+function scaled(width: number, height: number): Resolution {
   const scale = window.devicePixelRatio || 1
-  return {
-    width: Math.round(window.screen.width * scale),
-    height: Math.round(window.screen.height * scale),
-  }
+  return { width: Math.round(width * scale), height: Math.round(height * scale) }
+}
+
+export function screenResolution(): Resolution {
+  return scaled(window.screen.width, window.screen.height)
+}
+
+export function viewportResolution(): Resolution {
+  return scaled(window.innerWidth, window.innerHeight)
 }

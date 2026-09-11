@@ -29,9 +29,8 @@ watch(
   inset: 0;
   z-index: 2;
   margin: 0;
-  padding: 12px;
+  padding: 25% 12px 12px 12px;
   overflow: auto;
-  pointer-events: none;
   white-space: pre-wrap;
   word-break: break-word;
   font: 12px/1.45 ui-monospace, monospace;

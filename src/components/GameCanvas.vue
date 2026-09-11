@@ -14,6 +14,7 @@ function grabInput() {
   const canvas = element.value
   if (!canvas || engine.phase === 'idle') return
   canvas.focus()
+  engine.enterFullscreen()
   if (document.pointerLockElement !== canvas) canvas.requestPointerLock()
 }
 
@@ -42,8 +43,9 @@ canvas {
   inset: 0;
   z-index: 1;
   display: block;
-  width: 100vw;
-  height: 100vh;
+  margin: auto;
+  max-width: 100vw;
+  max-height: 100vh;
   outline: none;
 }
 

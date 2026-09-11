@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { screenResolution } from '../engine/display'
+import { screenResolution, viewportResolution } from '../engine/display'
 import { useEngineStore } from '../stores/engine'
 import { useGamesStore } from '../stores/games'
 
 const games = useGamesStore()
 const engine = useEngineStore()
 
-const resolution = screenResolution()
+const resolution = computed(() =>
+  engine.fullscreen ? screenResolution() : viewportResolution(),
+)
 const canLaunch = computed(() => !games.busy && games.selected !== '')
 
 function confirmRemove(root: string) {
@@ -30,12 +32,12 @@ function confirmRemove(root: string) {
       </li>
     </ul>
 
-    <input
-      v-model="engine.extraArgs"
-      type="text"
-      :disabled="games.busy"
-      placeholder="extra engine args"
-    />
+    <input v-model="engine.args" type="text" :disabled="games.busy" placeholder="engine args" />
+
+    <label class="toggle">
+      <input v-model="engine.fullscreen" type="checkbox" :disabled="games.busy" />
+      Fullscreen
+    </label>
 
     <progress
       v-if="games.progress"
@@ -131,6 +133,19 @@ progress {
   margin: 0;
   color: #888;
   overflow-wrap: anywhere;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ccc;
+  cursor: pointer;
+}
+
+.toggle input {
+  margin: 0;
+  accent-color: #8a8;
 }
 
 .links {

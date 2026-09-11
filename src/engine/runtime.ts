@@ -1,6 +1,6 @@
 import { engineModuleUrl } from './paths'
 
-const BASE_ARGS = ['-nosplash', '-nointro', '-nogameintro']
+const FS_LTX = '-fsltx'
 const FACTORY_KEY = '__xrayEngineFactory'
 const READY_EVENT = 'xray-engine-loaded'
 
@@ -19,13 +19,18 @@ declare global {
   }
 }
 
-export function launchArgs(root: string, extra: string): string[] {
-  return [
-    ...BASE_ARGS,
-    '-fsltx',
-    `/opfs/${root}/fsgame.ltx`,
-    ...extra.split(/\s+/).filter(Boolean),
-  ]
+function gamePath(root: string, file: string): string {
+  return file.startsWith('/') ? file : `/opfs/${root}/${file}`
+}
+
+export function launchArgs(root: string, args: string): string[] {
+  const given = args.split(/\s+/).filter(Boolean)
+  const index = given.indexOf(FS_LTX)
+  if (index < 0) return [FS_LTX, gamePath(root, 'fsgame.ltx'), ...given]
+
+  const chosen = given[index + 1]
+  if (chosen) given[index + 1] = gamePath(root, chosen)
+  return given
 }
 
 function loadEngineFactory(): Promise<EngineFactory> {
