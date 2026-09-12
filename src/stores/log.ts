@@ -6,6 +6,7 @@ const FLUSH_MS = 50
 
 export const useLogStore = defineStore('log', () => {
   const lines = ref<string[]>([])
+  const status = ref('')
   const buffered: string[] = []
   let flushScheduled = false
 
@@ -22,5 +23,9 @@ export const useLogStore = defineStore('log', () => {
     setTimeout(flush, FLUSH_MS)
   }
 
-  return { lines, append }
+  function setStatus(line: string) {
+    status.value = line
+  }
+
+  return { lines, status, append, setStatus }
 })

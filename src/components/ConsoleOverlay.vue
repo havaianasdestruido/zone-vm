@@ -1,25 +1,23 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useEngineStore } from '../stores/engine'
 import { useLogStore } from '../stores/log'
 
 const engine = useEngineStore()
 const log = useLogStore()
 const element = ref<HTMLElement | null>(null)
+const text = computed(() => (log.status ? [...log.lines, log.status] : log.lines).join('\n'))
 
-watch(
-  () => log.lines,
-  async () => {
-    await nextTick()
-    const view = element.value
-    if (view) view.scrollTop = view.scrollHeight
-  },
-)
+watch(text, async () => {
+  await nextTick()
+  const view = element.value
+  if (view) view.scrollTop = view.scrollHeight
+})
 </script>
 
 <template>
   <pre ref="element" class="console" :class="{ behind: engine.phase === 'running' }">{{
-    log.lines.join('\n')
+    text
   }}</pre>
 </template>
 
