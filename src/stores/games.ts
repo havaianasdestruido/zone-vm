@@ -2,9 +2,9 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { forgetFolder, saveFolder } from '../engine/folders'
 import { createOpfsClient } from '../engine/opfs-client'
-import { forgetArgs } from '../engine/preferences'
 import type { IngestProgress } from '../engine/protocol'
 import { useLogStore } from './log'
+import { useSettingsStore } from './settings'
 
 function rootName(folderName: string) {
   return folderName.toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '') || 'game'
@@ -12,6 +12,7 @@ function rootName(folderName: string) {
 
 export const useGamesStore = defineStore('games', () => {
   const log = useLogStore()
+  const settings = useSettingsStore()
   const roots = ref<string[]>([])
   const selected = ref('')
   const status = ref('checking game files...')
@@ -62,7 +63,7 @@ export const useGamesStore = defineStore('games', () => {
     try {
       await opfs.remove(root)
       await forgetFolder(root)
-      forgetArgs(root)
+      settings.forgetArgs(root)
       log.append(`removed from OPFS: ${root}`)
     } catch (error) {
       log.append('removal failed: ' + (error as Error).message)

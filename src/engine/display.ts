@@ -11,7 +11,3 @@ function scaled(width: number, height: number): Resolution {
 export function screenResolution(): Resolution {
   return scaled(window.screen.width, window.screen.height)
 }
-
-export function viewportResolution(): Resolution {
-  return scaled(window.innerWidth, window.innerHeight)
-}

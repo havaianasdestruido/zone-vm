@@ -12,7 +12,7 @@ This is very WIP, here is my fork of OpenXRay that builds to WASM https://github
 
 1. Have a local copy of your game/mod ready.
 2. Click add game folder and select your game folder.
-3. Set some launch args if you like and click launch!
+3. Set the resolution and some launch args if you like and click launch!
 
 ## Browser port specifics
 

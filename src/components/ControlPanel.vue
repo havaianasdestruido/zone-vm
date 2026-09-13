@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { screenResolution, viewportResolution } from '../engine/display'
 import { useEngineStore } from '../stores/engine'
 import { useGamesStore } from '../stores/games'
+import { useSettingsStore } from '../stores/settings'
 
 const games = useGamesStore()
 const engine = useEngineStore()
+const settings = useSettingsStore()
 
-const resolution = computed(() =>
-  engine.fullscreen ? screenResolution() : viewportResolution(),
-)
 const canLaunch = computed(() => !games.busy && games.selected !== '')
 
 function confirmRemove(root: string) {
@@ -34,10 +32,40 @@ function confirmRemove(root: string) {
 
     <input v-model="engine.args" type="text" :disabled="games.busy" placeholder="engine args" />
 
-    <label class="toggle">
-      <input v-model="engine.fullscreen" type="checkbox" :disabled="games.busy" />
-      Fullscreen
-    </label>
+    <div class="row resolution">
+      <input
+        v-model.number="settings.width"
+        type="number"
+        min="1"
+        step="1"
+        :disabled="games.busy"
+        aria-label="Width"
+      />
+      <span>&times;</span>
+      <input
+        v-model.number="settings.height"
+        type="number"
+        min="1"
+        step="1"
+        :disabled="games.busy"
+        aria-label="Height"
+      />
+    </div>
+
+    <div class="row options">
+      <label class="toggle">
+        <input v-model="settings.fullscreen" type="checkbox" :disabled="games.busy" />
+        Fullscreen
+      </label>
+      <button
+        class="reset"
+        :disabled="games.busy"
+        title="Reset to the screen's full resolution"
+        @click="settings.resetResolution()"
+      >
+        Reset
+      </button>
+    </div>
 
     <progress
       v-if="games.progress"
@@ -46,7 +74,6 @@ function confirmRemove(root: string) {
     ></progress>
 
     <p class="status">{{ games.status }}</p>
-    <p class="status">{{ resolution.width }}&times;{{ resolution.height }}</p>
 
     <p class="links">
       <a href="https://github.com/x8BitRain/zone-vm" target="_blank" rel="noreferrer">Github</a>
@@ -117,12 +144,32 @@ button:disabled {
   color: #cfc;
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='number'] {
   background: #222;
   color: #ddd;
   border: 1px solid #444;
   padding: 3px 6px;
   font: inherit;
+}
+
+.resolution {
+  align-items: center;
+}
+
+.resolution input {
+  flex: 1;
+  width: 0;
+}
+
+.options {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reset {
+  padding: 1px 8px;
+  font-size: 11px;
 }
 
 progress {
@@ -157,11 +204,10 @@ progress {
 
 .links a {
   color: #888;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .links a:hover {
   color: #cfc;
-  text-decoration: underline;
 }
 </style>

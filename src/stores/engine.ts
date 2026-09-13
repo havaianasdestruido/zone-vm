@@ -1,19 +1,12 @@
 import { defineStore } from 'pinia'
-import { ref, shallowRef, watch } from 'vue'
-import { screenResolution, viewportResolution } from '../engine/display'
-import {
-  DEFAULT_ARGS,
-  readArgs,
-  readFullscreen,
-  writeArgs,
-  writeFullscreen,
-} from '../engine/preferences'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { writableFolder } from '../engine/folders'
 import { type DownloadedEngine, downloadEngine, launchArgs, startEngine } from '../engine/runtime'
 import { startSync } from '../engine/sync-client'
 import { freezeEngineViewport } from '../engine/viewport'
 import { useGamesStore } from './games'
 import { useLogStore } from './log'
+import { DEFAULT_ARGS, useSettingsStore } from './settings'
 
 const MENU_REACHED = /^Starting engine\.\.\./
 const ENGINE_SHUT_DOWN = /^\* \[\d+\] KERNEL:quit/i
@@ -35,19 +28,16 @@ function downloadStatus(loaded: number, total: number) {
 export const useEngineStore = defineStore('engine', () => {
   const games = useGamesStore()
   const log = useLogStore()
+  const settings = useSettingsStore()
   const phase = ref<EnginePhase>('idle')
-  const fullscreen = ref(readFullscreen())
-  const args = ref(DEFAULT_ARGS)
+  const args = computed({
+    get: () => (games.selected ? settings.argsFor(games.selected) : DEFAULT_ARGS),
+    set: (value: string) => {
+      if (games.selected) settings.setArgs(games.selected, value)
+    },
+  })
   const canvas = shallowRef<HTMLCanvasElement | null>(null)
   let download: Promise<DownloadedEngine | undefined> | undefined
-
-  watch(
-    () => games.selected,
-    (root) => {
-      args.value = root ? readArgs(root) : DEFAULT_ARGS
-    },
-    { immediate: true },
-  )
 
   watch(
     () => games.progress,
@@ -56,12 +46,6 @@ export const useEngineStore = defineStore('engine', () => {
         print(`syncing engine data: ${update.done}/${update.total}`)
     },
   )
-
-  watch(args, (value) => {
-    if (games.selected) writeArgs(games.selected, value)
-  })
-
-  watch(fullscreen, writeFullscreen)
 
   function print(...parts: unknown[]) {
     const line = parts.join(' ')
@@ -95,7 +79,7 @@ export const useEngineStore = defineStore('engine', () => {
   }
 
   function enterFullscreen() {
-    if (!fullscreen.value || document.fullscreenElement) return
+    if (!settings.fullscreen || document.fullscreenElement) return
     document.documentElement
       .requestFullscreen()
       .catch((error: Error) => print('fullscreen refused: ' + error.message))
@@ -110,7 +94,7 @@ export const useEngineStore = defineStore('engine', () => {
     const disk = writableFolder(root).catch(() => undefined)
     download ??= fetchEngine()
 
-    const { width, height } = fullscreen.value ? screenResolution() : viewportResolution()
+    const { width, height } = settings.resolution()
     phase.value = 'preparing'
     try {
       await games.prepareLaunch(root, width, height)
@@ -138,5 +122,5 @@ export const useEngineStore = defineStore('engine', () => {
     else print('saves stay in the browser; add the game folder again to also keep them on disk')
   }
 
-  return { phase, fullscreen, args, canvas, enterFullscreen, launch }
+  return { phase, args, canvas, enterFullscreen, launch }
 })

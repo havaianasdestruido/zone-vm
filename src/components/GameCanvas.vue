@@ -39,6 +39,7 @@ onUnmounted(() => document.removeEventListener('pointerlockchange', syncPointerL
 
 <style scoped>
 canvas {
+  height: 100%;
   position: fixed;
   inset: 0;
   z-index: 1;
