@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { forgetFolder, saveFolder } from '../engine/folders'
 import { createOpfsClient } from '../engine/opfs-client'
 import { forgetArgs } from '../engine/preferences'
 import type { IngestProgress } from '../engine/protocol'
@@ -41,10 +42,11 @@ export const useGamesStore = defineStore('games', () => {
     try {
       if (!window.showDirectoryPicker)
         throw new Error('this browser has no File System Access API; use Chrome')
-      const dir = await window.showDirectoryPicker({ id: 'stalker', mode: 'read' })
+      const dir = await window.showDirectoryPicker({ id: 'stalker', mode: 'readwrite' })
       root = rootName(dir.name)
       status.value = `scanning ${dir.name}...`
       await opfs.ingest(dir, root)
+      await saveFolder(root, dir)
       log.append(`ingestion complete: ${root}`)
     } catch (error) {
       log.append('ingestion failed: ' + (error as Error).message)
@@ -59,6 +61,7 @@ export const useGamesStore = defineStore('games', () => {
     busy.value = true
     try {
       await opfs.remove(root)
+      await forgetFolder(root)
       forgetArgs(root)
       log.append(`removed from OPFS: ${root}`)
     } catch (error) {

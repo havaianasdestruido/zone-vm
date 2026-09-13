@@ -16,4 +16,13 @@ export type WorkerReply =
   | { type: 'error'; id: number; error: string }
 
 export type IdentifiedRequest = WorkerRequest & { id: number }
+
+export interface SyncRequest {
+  root: string
+  disk: FileSystemDirectoryHandle
+}
+
+export type SyncMessage =
+  | { type: 'synced'; path: string }
+  | { type: 'error'; path: string; error: string }
 export type WorkerMessage = WorkerReply | { type: 'progress'; progress: IngestProgress }

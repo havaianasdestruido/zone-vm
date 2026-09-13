@@ -8,7 +8,9 @@ import {
   writeArgs,
   writeFullscreen,
 } from '../engine/preferences'
+import { writableFolder } from '../engine/folders'
 import { type DownloadedEngine, downloadEngine, launchArgs, startEngine } from '../engine/runtime'
+import { startSync } from '../engine/sync-client'
 import { freezeEngineViewport } from '../engine/viewport'
 import { useGamesStore } from './games'
 import { useLogStore } from './log'
@@ -105,6 +107,7 @@ export const useEngineStore = defineStore('engine', () => {
     if (!element || !root || phase.value !== 'idle') return
 
     enterFullscreen()
+    const disk = writableFolder(root).catch(() => undefined)
     download ??= fetchEngine()
 
     const { width, height } = fullscreen.value ? screenResolution() : viewportResolution()
@@ -129,6 +132,10 @@ export const useEngineStore = defineStore('engine', () => {
     print('launching: ' + launched.join(' '))
     await startEngine({ canvas: element, arguments: launched, print, printErr: print }, engine)
     element.focus()
+
+    const folder = await disk
+    if (folder) startSync(root, folder, print)
+    else print('saves stay in the browser; add the game folder again to also keep them on disk')
   }
 
   return { phase, fullscreen, args, canvas, enterFullscreen, launch }

@@ -20,7 +20,7 @@ This is very WIP, here is my fork of OpenXRay that builds to WASM https://github
 
 Selecting a game folder via the browser adds it to a list of games you can launch, the page saves the folder pointer so you can launch your selected game without having to re-select the game folder again.
 
-The game files are written to your local folder so saves, screenshots and configs are saved to disk like they would be on Windows. This is possible with [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)
+The game runs from a copy in the browser's private storage ([OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)). Saves, screenshots and logs are copied back to your game folder in the background.
 
 #### Controls
 

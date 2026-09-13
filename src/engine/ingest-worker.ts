@@ -1,3 +1,4 @@
+import { appDataParts, readText } from './app-data'
 import { engineFileUrl, engineManifestUrl } from './paths'
 import type { IdentifiedRequest, IngestProgress } from './protocol'
 
@@ -5,7 +6,6 @@ const CHUNK = 16 << 20
 const SKIP_DIRS = new Set(['bin', 'directx', 'helpers', '_appdata_', 'appdata'])
 const SKIP_EXT = /\.(exe|dll|pdb|txt|url|ini)$/i
 const APP_DATA_SUBDIRS = ['logs', 'savedgames', 'screenshots']
-const DEFAULT_APP_DATA = ['_appdata_']
 const VID_MODE = /^vid_mode .*$/m
 const SYNC_LANES = 8
 const SYNC_REPORT_EVERY = 25
@@ -41,15 +41,6 @@ async function existingSize(dir: FileSystemDirectoryHandle, name: string) {
   }
 }
 
-async function readText(dir: FileSystemDirectoryHandle, name: string) {
-  try {
-    const handle = await dir.getFileHandle(name)
-    return (await handle.getFile()).text()
-  } catch {
-    return null
-  }
-}
-
 async function writeBlob(dir: FileSystemDirectoryHandle, name: string, blob: Blob) {
   const handle = await dir.getFileHandle(name, { create: true })
   const access = await handle.createSyncAccessHandle()
@@ -76,13 +67,6 @@ async function collect(dirHandle: FileSystemDirectoryHandle, prefix: string[], o
       out.push({ parts: prefix, name: lower, handle })
     }
   }
-}
-
-async function appDataParts(game: FileSystemDirectoryHandle) {
-  const fsgame = await readText(game, 'fsgame.ltx')
-  const definition = fsgame?.match(/^\$app_data_root\$[^=]*=(.*)$/m)?.[1]
-  const add = definition?.split('|')[3]?.trim().replace(/\\+$/, '').toLowerCase()
-  return add ? add.split('\\') : DEFAULT_APP_DATA
 }
 
 async function ensureAppDataDirs(game: FileSystemDirectoryHandle) {
