@@ -32,6 +32,27 @@ async function ensureDir(base: FileSystemDirectoryHandle, parts: string[]) {
   return dir
 }
 
+// Memoize directory handles per operation to avoid O(N * depth) OPFS IPC lookups across files.
+function createDirCache(base: FileSystemDirectoryHandle) {
+  const cache = new Map<string, Promise<FileSystemDirectoryHandle>>()
+  cache.set('', Promise.resolve(base))
+
+  const get = (parts: string[]): Promise<FileSystemDirectoryHandle> => {
+    const key = parts.join('/')
+    const cached = cache.get(key)
+    if (cached) return cached
+
+    const parent = get(parts.slice(0, -1))
+    const promise = parent.then((dir) =>
+      dir.getDirectoryHandle(parts[parts.length - 1], { create: true }),
+    )
+    cache.set(key, promise)
+    return promise
+  }
+
+  return get
+}
+
 async function existingSize(dir: FileSystemDirectoryHandle, name: string) {
   try {
     const handle = await dir.getFileHandle(name)
@@ -88,9 +109,10 @@ async function ingest(sourceDir: FileSystemDirectoryHandle, root: string) {
     total += file.size
   }
 
+  const getDir = createDirCache(game)
   let done = 0
   for (const source of sized) {
-    const dir = await ensureDir(game, source.parts)
+    const dir = await getDir(source.parts)
     if ((await existingSize(dir, source.name)) !== source.file.size)
       await writeBlob(dir, source.name, source.file)
     done += source.file.size
@@ -138,10 +160,13 @@ async function inParallel<T>(items: T[], run: (item: T) => Promise<void>) {
   await Promise.all(lanes)
 }
 
-async function syncFile(game: FileSystemDirectoryHandle, entry: ManifestEntry) {
+async function syncFile(
+  getDir: (parts: string[]) => Promise<FileSystemDirectoryHandle>,
+  entry: ManifestEntry,
+) {
   const parts = entry.path.split('/')
   const name = parts.pop() as string
-  const dir = await ensureDir(game, parts)
+  const dir = await getDir(parts)
   const size = await existingSize(dir, name)
   if (size === entry.size) return
   if (entry.path === 'fsgame.ltx' && size >= 0) return
@@ -155,10 +180,11 @@ async function syncEngineData(game: FileSystemDirectoryHandle) {
   }
   await removeRetired(game, manifest.retired)
 
+  const getDir = createDirCache(game)
   const total = manifest.files.length
   let done = 0
   await inParallel(manifest.files, async (entry) => {
-    await syncFile(game, entry)
+    await syncFile(getDir, entry)
     done += 1
     if (done % SYNC_REPORT_EVERY === 0 || done === total)
       postMessage({ type: 'progress', progress: { file: 'engine data', done, total } })
